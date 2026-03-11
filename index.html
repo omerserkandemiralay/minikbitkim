@@ -1,0 +1,702 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Minik Bitkim – Büyüme Oyunu</title>
+  <style>
+    :root{
+      --bg1:#b3f5ff;
+      --bg2:#fff1b8;
+      --card:#ffffff;
+      --border:#e6e6e6;
+      --text:#1b1b1b;
+      --muted:#4b5563;
+
+      --pink:#ff66b3;
+      --purple:#7c4dff;
+      --blue:#2dd4ff;
+      --green:#34d399;
+      --orange:#ffb020;
+      --red:#ff4d6d;
+    }
+
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: ui-rounded, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      color:var(--text);
+      background: radial-gradient(900px 600px at 20% 0%, #ffffff 0%, rgba(255,255,255,0.0) 55%),
+                  linear-gradient(180deg, var(--bg1), var(--bg2));
+      min-height:100vh;
+    }
+
+    header{
+      max-width:1100px;
+      margin:0 auto;
+      padding:16px 16px 8px;
+      display:flex;
+      align-items:flex-end;
+      justify-content:space-between;
+      gap:12px;
+      flex-wrap:wrap;
+    }
+    h1{
+      margin:0;
+      font-size:22px;
+      letter-spacing:.2px;
+    }
+    header p{
+      margin:6px 0 0;
+      color:var(--muted);
+      font-size:14px;
+    }
+
+    main{
+      max-width:1100px;
+      margin:0 auto;
+      padding:12px 16px 22px;
+      display:grid;
+      grid-template-columns: 360px 1fr;
+      gap:14px;
+    }
+
+    .card{
+      background: rgba(255,255,255,.95);
+      border: 2px solid rgba(0,0,0,.06);
+      border-radius: 18px;
+      box-shadow: 0 14px 30px rgba(0,0,0,.10);
+      overflow:hidden;
+    }
+    .hd{
+      padding:14px 14px 12px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      border-bottom:2px dashed rgba(0,0,0,.06);
+      background: linear-gradient(90deg, rgba(255,102,179,.16), rgba(45,212,255,.14), rgba(52,211,153,.14));
+    }
+    .hd strong{font-size:14px}
+    .bd{padding:14px}
+
+    .badge{
+      background: rgba(255,255,255,.85);
+      border: 2px solid rgba(0,0,0,.06);
+      padding:6px 10px;
+      border-radius:999px;
+      font-weight:800;
+      font-size:12px;
+      display:flex;
+      align-items:center;
+      gap:8px;
+    }
+    .dot{width:10px;height:10px;border-radius:50%;}
+    .dot.ok{background:var(--green)}
+    .dot.run{background:var(--blue)}
+    .dot.uh{background:var(--orange)}
+    .dot.dead{background:var(--red)}
+
+    .row{
+      display:grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap:10px;
+      align-items:center;
+      margin:12px 0;
+      padding:10px;
+      border-radius:14px;
+      border:2px solid rgba(0,0,0,.05);
+      background: linear-gradient(180deg, rgba(255,255,255,.95), rgba(255,255,255,.75));
+    }
+    label{
+      font-size:13px;
+      font-weight:800;
+    }
+    .help{
+      display:block;
+      font-size:12px;
+      color:var(--muted);
+      font-weight:600;
+      margin-top:2px;
+    }
+    input[type="range"]{width:100%}
+    .val{
+      min-width:62px;
+      text-align:center;
+      font-weight:900;
+      border-radius:12px;
+      padding:8px 10px;
+      border:2px solid rgba(0,0,0,.06);
+      background:#fff;
+    }
+
+    .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+    button{
+      cursor:pointer;
+      border-radius:16px;
+      border:0;
+      padding:12px 14px;
+      font-weight:900;
+      font-size:14px;
+      box-shadow: 0 8px 0 rgba(0,0,0,.12);
+      transition: transform .05s;
+      user-select:none;
+    }
+    button:active{transform: translateY(2px)}
+    .b1{background: linear-gradient(180deg, #7dd3fc, #2dd4ff); color:#05324a;}
+    .b2{background: linear-gradient(180deg, #86efac, #34d399); color:#06311d;}
+    .b3{background: linear-gradient(180deg, #ff9ad6, #ff66b3); color:#3a0530;}
+    .b4{background: linear-gradient(180deg, #ffd36b, #ffb020); color:#3a2200;}
+
+    .stats{
+      margin-top:12px;
+      border-radius:16px;
+      border:2px solid rgba(0,0,0,.06);
+      background: rgba(255,255,255,.85);
+      padding:12px;
+      display:grid;
+      grid-template-columns: 1fr auto;
+      gap:8px 12px;
+      font-size:13px;
+    }
+    .k{color:var(--muted); font-weight:800}
+    .v{font-weight:1000}
+    .big{
+      font-size:16px;
+      font-weight:1000;
+    }
+
+    .tip{
+      margin-top:12px;
+      padding:12px;
+      border-radius:16px;
+      border:2px dashed rgba(0,0,0,.12);
+      background: rgba(255,255,255,.75);
+      color:var(--muted);
+      font-size:13px;
+      line-height:1.5;
+    }
+
+    canvas{
+      display:block;
+      width:100%;
+      height:auto;
+      border-radius:18px;
+      background: rgba(255,255,255,.75);
+      border: 2px solid rgba(0,0,0,.06);
+    }
+
+    .stagePill{
+      background:#fff;
+      border:2px solid rgba(0,0,0,.06);
+      padding:8px 10px;
+      border-radius:999px;
+      font-weight:1000;
+      font-size:12px;
+    }
+
+    @media (max-width: 980px){
+      main{grid-template-columns:1fr}
+      .row{grid-template-columns:1fr}
+      .val{width:100%}
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>🌼 Minik Bitkim</h1>
+    <p>Kaydır, günü ilerlet, bitkin mutlu mu bak! 😊</p>
+  </div>
+  <div class="badge" id="statusBadge">
+    <span class="dot ok" id="statusDot"></span>
+    <span id="statusText">Hazır</span>
+  </div>
+</header>
+
+<main>
+  <!-- Controls -->
+  <section class="card">
+    <div class="hd">
+      <strong>🎛️ Ayarlar</strong>
+      <span class="stagePill" id="stage">Fide 🌱</span>
+    </div>
+    <div class="bd">
+
+      <div class="row">
+        <div>
+          <label for="light">☀️ Işık</label>
+          <span class="help">Daha çok ışık = daha çok enerji</span>
+        </div>
+        <input id="light" type="range" min="0" max="1200" value="600" step="10">
+        <div class="val" id="lightV">600</div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label for="water">💧 Su</label>
+          <span class="help">Az su: üzülür 😢 / Çok su: boğulur 😵</span>
+        </div>
+        <input id="water" type="range" min="0" max="300" value="150" step="5">
+        <div class="val" id="waterV">150</div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label for="temp">🌡️ Sıcaklık</label>
+          <span class="help">Ne çok soğuk ne çok sıcak</span>
+        </div>
+        <input id="temp" type="range" min="5" max="40" value="24" step="1">
+        <div class="val" id="tempV">24°C</div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label for="nut">🧺 Besin</label>
+          <span class="help">Toprak vitamini gibi düşün</span>
+        </div>
+        <input id="nut" type="range" min="0" max="100" value="70" step="1">
+        <div class="val" id="nutV">70</div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label for="co2">🫧 CO₂</label>
+          <span class="help">Bitkiler havayı kullanır</span>
+        </div>
+        <input id="co2" type="range" min="200" max="1200" value="420" step="10">
+        <div class="val" id="co2V">420</div>
+      </div>
+
+      <div class="btns">
+        <button class="b1" id="step">⏩ 1 Gün İlerle</button>
+        <button class="b2" id="auto">▶️ Otomatik</button>
+        <button class="b4" id="random">🎲 Şanslı Ayar</button>
+        <button class="b3" id="reset">🔄 Baştan</button>
+      </div>
+
+      <div class="stats">
+        <div class="k">📅 Gün</div><div class="v big" id="day">0</div>
+        <div class="k">⚖️ Büyüklük</div><div class="v" id="mass">1.00</div>
+        <div class="k">💚 Mutluluk</div><div class="v" id="health">100</div>
+        <div class="k">✨ Bugün büyüme</div><div class="v" id="growth">0.00</div>
+        <div class="k">⚠️ Uyarı</div><div class="v" id="stress">Yok</div>
+      </div>
+
+      <div class="tip" id="tip">
+        İpucu: Su 150, sıcaklık 24 civarı iyidir. Işığı da çok azaltma!
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Plant view -->
+  <section class="card">
+    <div class="hd">
+      <strong>🪴 Bitkin</strong>
+      <span class="stagePill" id="moodPill">Mutlu 😊</span>
+    </div>
+    <div class="bd">
+      <canvas id="plant" width="900" height="520"></canvas>
+      <p class="small" style="margin:10px 2px 0">
+        Bitkinin rengi mutluluğa göre değişir. Çiçek açarsa çok iyi gidiyorsun! 🌸
+      </p>
+    </div>
+  </section>
+</main>
+
+<script>
+(function(){
+  const $ = (id) => document.getElementById(id);
+  const clamp = (x,a,b)=>Math.max(a,Math.min(b,x));
+
+  function bell(x,opt,width){
+    const z=(x-opt)/width;
+    return Math.exp(-0.5*z*z);
+  }
+
+  const sliders = {
+    light: $("light"),
+    water: $("water"),
+    temp:  $("temp"),
+    nut:   $("nut"),
+    co2:   $("co2"),
+  };
+
+  const out = {
+    lightV:$("lightV"), waterV:$("waterV"), tempV:$("tempV"), nutV:$("nutV"), co2V:$("co2V"),
+    day:$("day"), mass:$("mass"), health:$("health"), growth:$("growth"), stress:$("stress"),
+    stage:$("stage"), tip:$("tip"),
+    moodPill:$("moodPill"),
+    statusText:$("statusText"), statusDot:$("statusDot")
+  };
+
+  const btn = { step:$("step"), auto:$("auto"), reset:$("reset"), random:$("random") };
+
+  const cv = $("plant");
+  const ctx = cv.getContext("2d");
+
+  const OPT = {
+    light:{opt:650,w:260},
+    water:{opt:150,w:70},
+    temp: {opt:24,w:6},
+    nut:  {opt:70,w:22},
+    co2:  {opt:700,w:220},
+  };
+
+  const state = {
+    day:0,
+    mass:1.0,
+    health:100,
+    running:false,
+    timer:null
+  };
+
+  function syncLabels(){
+    out.lightV.textContent = sliders.light.value;
+    out.waterV.textContent = sliders.water.value;
+    out.tempV.textContent  = sliders.temp.value + "°C";
+    out.nutV.textContent   = sliders.nut.value;
+    out.co2V.textContent   = sliders.co2.value;
+  }
+
+  function stressList(light, water, temp, nut){
+    const s=[];
+    if(water<60) s.push("Az su 😢");
+    if(water>240) s.push("Çok su 😵");
+    if(temp<12) s.push("Çok soğuk 🧊");
+    if(temp>34) s.push("Çok sıcak 🔥");
+    if(nut<25) s.push("Besin az 🍂");
+    if(light<200) s.push("Işık az 🌙");
+    return s;
+  }
+
+  function setStatus(kind, text){
+    out.statusText.textContent = text;
+    out.statusDot.className = "dot " + kind; // ok/run/uh/dead
+  }
+
+  function setMood(){
+    const h = state.health;
+    if(h<=0){
+      out.moodPill.textContent = "Üzgün 😵";
+      setStatus("dead","Bitki bayıldı 😵");
+      return;
+    }
+    if(h>75){
+      out.moodPill.textContent = "Mutlu 😊";
+      setStatus(state.running ? "run" : "ok", state.running ? "Çalışıyor" : "Hazır");
+    } else if(h>40){
+      out.moodPill.textContent = "Eh idare 🙂";
+      setStatus("uh", state.running ? "Çalışıyor" : "Dikkat");
+    } else {
+      out.moodPill.textContent = "Yorgun 😟";
+      setStatus("uh", state.running ? "Çalışıyor" : "Dikkat");
+    }
+  }
+
+  function stageText(){
+    if(state.mass < 3) return "Fide 🌱";
+    if(state.mass < 9) return "Genç 🌿";
+    if(state.mass < 18) return "Büyüdü 🌼";
+    return "Kocaman 🌻";
+  }
+
+  function stepDay(){
+    const light = +sliders.light.value;
+    const water = +sliders.water.value;
+    const temp  = +sliders.temp.value;
+    const nut   = +sliders.nut.value;
+    const co2   = +sliders.co2.value;
+
+    const sL = bell(light, OPT.light.opt, OPT.light.w);
+    const sT = bell(temp,  OPT.temp.opt,  OPT.temp.w);
+    const sN = bell(nut,   OPT.nut.opt,   OPT.nut.w);
+    const sC = bell(co2,   OPT.co2.opt,   OPT.co2.w);
+
+    let sW = bell(water, OPT.water.opt, OPT.water.w);
+    if(water<60) sW *= 0.55;
+    if(water>240) sW *= 0.65;
+
+    const env = Math.pow(sL*sW*sT*sN*sC, 1/5);
+
+    let growth = 0.28 * env * (0.65 + 0.55*(state.health/100));
+    growth *= 1/(1 + 0.02*state.mass);
+
+    const stresses = stressList(light, water, temp, nut);
+    const stressed = stresses.length>0;
+
+    if(stressed){
+      growth *= 0.72;
+      state.health = clamp(state.health - (2.2*(0.8 + 0.25*stresses.length)), 0, 100);
+    } else {
+      state.health = clamp(state.health + (0.9*(0.6 + 0.8*env)), 0, 100);
+    }
+
+    state.day += 1;
+    state.mass = Math.max(0.2, state.mass + growth);
+
+    out.day.textContent = state.day;
+    out.mass.textContent = state.mass.toFixed(2);
+    out.health.textContent = String(Math.round(state.health));
+    out.growth.textContent = growth.toFixed(2);
+    out.stress.textContent = stressed ? stresses.join(" • ") : "Yok ✅";
+    out.stage.textContent = stageText();
+
+    // simple tip
+    if(stressed){
+      out.tip.textContent = "İpucu: Uyarıya bak ve sürgüleri biraz düzelt. Bitkin mutlu olsun! 😊";
+    } else {
+      out.tip.textContent = "Süper! Bitkin mutlu. Biraz daha gün ilerlet! 🌟";
+    }
+
+    setMood();
+    drawPlant();
+  }
+
+  // --------- Cute drawing (flower with face)
+  function drawPlant(){
+    const W=cv.width, H=cv.height;
+    ctx.clearRect(0,0,W,H);
+
+    // sky
+    const sky = ctx.createLinearGradient(0,0,0,H);
+    sky.addColorStop(0, "rgba(179,245,255,0.85)");
+    sky.addColorStop(1, "rgba(255,241,184,0.35)");
+    ctx.fillStyle = sky;
+    ctx.fillRect(0,0,W,H);
+
+    // clouds
+    ctx.fillStyle = "rgba(255,255,255,0.75)";
+    for(let i=0;i<5;i++){
+      const x = 90 + i*160;
+      const y = 70 + (i%2)*22;
+      blob(x,y, 46); blob(x+38,y+12, 38); blob(x-42,y+18, 34);
+    }
+
+    // ground
+    const groundY = Math.floor(H*0.72);
+    const grass = ctx.createLinearGradient(0,groundY,0,H);
+    grass.addColorStop(0, "rgba(52,211,153,0.55)");
+    grass.addColorStop(1, "rgba(16,185,129,0.85)");
+    ctx.fillStyle = grass;
+    ctx.fillRect(0, groundY, W, H-groundY);
+
+    // little dots on grass
+    ctx.fillStyle = "rgba(255,255,255,0.25)";
+    for(let i=0;i<90;i++){
+      const x = (i*97)%W;
+      const y = groundY + 10 + (i*43)%(H-groundY-14);
+      ctx.beginPath(); ctx.arc(x,y,2,0,Math.PI*2); ctx.fill();
+    }
+
+    // plant parameters
+    const mass = state.mass;
+    const health = clamp(state.health/100, 0, 1);
+
+    const stemH = clamp(110 + mass*14, 120, 350);
+    const stemW = clamp(10 + Math.sqrt(mass)*3, 10, 30);
+    const leafCount = Math.round(clamp(4 + mass*0.7, 5, 16));
+    const leafSize = clamp(22 + Math.sqrt(mass)*8, 22, 60);
+
+    // color by health (green->yellowish)
+    const r = Math.round(90*(1-health) + 40*health);
+    const g = Math.round(170*(1-health) + 220*health);
+    const b = Math.round(70*(1-health) + 90*health);
+
+    const stemColor = "rgb("+r+","+g+","+b+")";
+    const leafColor = "rgba("+Math.max(0,r-10)+","+Math.min(255,g+20)+","+Math.max(0,b-10)+",0.92)";
+
+    const cx = W*0.50;
+    const topY = groundY - stemH;
+
+    // stem
+    ctx.strokeStyle = stemColor;
+    ctx.lineWidth = stemW;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(cx, groundY+8);
+    ctx.quadraticCurveTo(cx + (mass>10 ? -16 : 10), groundY - stemH*0.4, cx, topY);
+    ctx.stroke();
+
+    // leaves
+    ctx.fillStyle = leafColor;
+    for(let i=0;i<leafCount;i++){
+      const t = (i+1)/(leafCount+1);
+      const y = groundY - 30 - (stemH-70)*t;
+      const side = (i%2===0) ? -1 : 1;
+      const x = cx + side*(40 + 80*t);
+      const ang = side*(0.4 + 0.8*t);
+
+      ctx.save();
+      ctx.translate(cx, y);
+      ctx.rotate(ang);
+      ctx.beginPath();
+      ctx.ellipse(x-cx, 0, leafSize*0.65, leafSize*0.35, 0.2, 0, Math.PI*2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // flower head (cute)
+    const bloom = (mass > 8 && health > 0.35); // earlier bloom for kids :)
+    if(bloom){
+      const headR = clamp(36 + mass*1.1, 42, 78);
+
+      // petals
+      const petals = 10;
+      for(let k=0;k<petals;k++){
+        const a = (k/petals)*Math.PI*2;
+        const px = cx + Math.cos(a)*(headR*0.95);
+        const py = topY + Math.sin(a)*(headR*0.75);
+
+        ctx.fillStyle = (health>0.6) ? "rgba(255,102,179,0.92)" : "rgba(255,176,32,0.92)";
+        ctx.beginPath();
+        ctx.ellipse(px, py, headR*0.36, headR*0.56, a, 0, Math.PI*2);
+        ctx.fill();
+      }
+
+      // face circle
+      ctx.fillStyle = "rgba(255,255,255,0.95)";
+      ctx.beginPath();
+      ctx.arc(cx, topY, headR*0.70, 0, Math.PI*2);
+      ctx.fill();
+
+      // cheeks
+      ctx.fillStyle = "rgba(255,102,179,0.35)";
+      ctx.beginPath(); ctx.arc(cx-headR*0.28, topY+headR*0.12, headR*0.14, 0, Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.arc(cx+headR*0.28, topY+headR*0.12, headR*0.14, 0, Math.PI*2); ctx.fill();
+
+      // eyes
+      ctx.fillStyle = "rgba(20,20,20,0.9)";
+      ctx.beginPath(); ctx.arc(cx-headR*0.20, topY-headR*0.10, headR*0.08, 0, Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.arc(cx+headR*0.20, topY-headR*0.10, headR*0.08, 0, Math.PI*2); ctx.fill();
+
+      // sparkle
+      ctx.fillStyle = "rgba(255,255,255,0.9)";
+      ctx.beginPath(); ctx.arc(cx-headR*0.17, topY-headR*0.14, headR*0.03, 0, Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.arc(cx+headR*0.17, topY-headR*0.14, headR*0.03, 0, Math.PI*2); ctx.fill();
+
+      // smile (bigger when healthier)
+      const smile = 0.35 + 0.45*health;
+      ctx.strokeStyle = "rgba(20,20,20,0.85)";
+      ctx.lineWidth = Math.max(3, headR*0.06);
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.arc(cx, topY+headR*0.08, headR*0.28, Math.PI*(1.05-smile/3), Math.PI*(1.95+smile/3));
+      ctx.stroke();
+    } else {
+      // bud
+      ctx.fillStyle = "rgba(255,255,255,0.85)";
+      ctx.beginPath();
+      ctx.arc(cx, topY, 18, 0, Math.PI*2);
+      ctx.fill();
+      ctx.fillStyle = "rgba(255,102,179,0.55)";
+      ctx.beginPath();
+      ctx.arc(cx, topY, 10, 0, Math.PI*2);
+      ctx.fill();
+    }
+
+    // info bubble
+    ctx.fillStyle = "rgba(255,255,255,0.85)";
+    roundRect(22, 22, 320, 86, 18, true, false);
+    ctx.fillStyle = "rgba(0,0,0,0.78)";
+    ctx.font = "20px ui-rounded, system-ui, sans-serif";
+    ctx.fillText("Gün: " + state.day, 40, 52);
+    ctx.font = "18px ui-rounded, system-ui, sans-serif";
+    ctx.fillText("Büyüklük: " + state.mass.toFixed(2), 40, 78);
+    ctx.fillText("Mutluluk: " + Math.round(state.health) + "%", 40, 102);
+
+    function blob(x,y,r){
+      ctx.beginPath();
+      ctx.arc(x,y,r,0,Math.PI*2);
+      ctx.arc(x+r*0.8,y+r*0.2,r*0.8,0,Math.PI*2);
+      ctx.arc(x-r*0.7,y+r*0.25,r*0.7,0,Math.PI*2);
+      ctx.fill();
+    }
+  }
+
+  function roundRect(x,y,w,h,r,fill,stroke){
+    if (typeof r === 'number') r = {tl:r,tr:r,br:r,bl:r};
+    ctx.beginPath();
+    ctx.moveTo(x+r.tl,y);
+    ctx.lineTo(x+w-r.tr,y);
+    ctx.quadraticCurveTo(x+w,y,x+w,y+r.tr);
+    ctx.lineTo(x+w,y+h-r.br);
+    ctx.quadraticCurveTo(x+w,y+h,x+w-r.br,y+h);
+    ctx.lineTo(x+r.bl,y+h);
+    ctx.quadraticCurveTo(x,y+h,x,y+h-r.bl);
+    ctx.lineTo(x,y+r.tl);
+    ctx.quadraticCurveTo(x,y,x+r.tl,y);
+    ctx.closePath();
+    if(fill) ctx.fill();
+    if(stroke) ctx.stroke();
+  }
+
+  function startAuto(){
+    if(state.running) return;
+    state.running=true;
+    out.statusText.textContent="Çalışıyor";
+    out.statusDot.className="dot run";
+    btn.auto.textContent="⏸️ Durdur";
+    state.timer=setInterval(()=>{
+      if(state.health<=0){ stopAuto(); return; }
+      if(state.day>=200){ stopAuto(); return; }
+      stepDay();
+    }, 350);
+  }
+
+  function stopAuto(){
+    state.running=false;
+    btn.auto.textContent="▶️ Otomatik";
+    if(state.timer) clearInterval(state.timer);
+    state.timer=null;
+    setMood();
+  }
+
+  function reset(){
+    stopAuto();
+    state.day=0; state.mass=1.0; state.health=100;
+    out.day.textContent="0";
+    out.mass.textContent="1.00";
+    out.health.textContent="100";
+    out.growth.textContent="0.00";
+    out.stress.textContent="Yok ✅";
+    out.stage.textContent="Fide 🌱";
+    out.tip.textContent="İpucu: Su 150, sıcaklık 24 civarı iyidir. Işığı da çok azaltma!";
+    setMood();
+    drawPlant();
+  }
+
+  function randomize(){
+    // friendly random ranges (avoid extremes)
+    sliders.light.value = Math.floor(250 + Math.random()*800);
+    sliders.water.value = Math.floor(60 + Math.random()*200);
+    sliders.temp.value  = Math.floor(14 + Math.random()*18);
+    sliders.nut.value   = Math.floor(25 + Math.random()*70);
+    sliders.co2.value   = Math.floor(300 + Math.random()*800);
+    syncLabels();
+    out.tip.textContent = "Şanslı ayar geldi! 1 gün ilerletip ne olduğuna bak 😄";
+  }
+
+  // events
+  Object.values(sliders).forEach(s => s.addEventListener("input", () => {
+    syncLabels();
+  }));
+
+  btn.step.addEventListener("click", () => {
+    if(state.health<=0){ setStatus("dead","Bitki bayıldı 😵"); return; }
+    stepDay();
+  });
+
+  btn.auto.addEventListener("click", () => state.running ? stopAuto() : startAuto());
+  btn.reset.addEventListener("click", reset);
+  btn.random.addEventListener("click", randomize);
+
+  // init
+  syncLabels();
+  reset();
+})();
+</script>
+</body>
+</html>
